@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cognita</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <!-- SIDEBAR                                                        -->
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <div class="logo-icon">
+                    <svg viewBox="0 0 28 28" fill="none"><circle cx="14" cy="14" r="13" stroke="var(--accent)" stroke-width="2"/><circle cx="14" cy="14" r="5" fill="var(--accent)"/><line x1="14" y1="1" x2="14" y2="6" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/><line x1="14" y1="22" x2="14" y2="27" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/><line x1="1" y1="14" x2="6" y2="14" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/><line x1="22" y1="14" x2="27" y2="14" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/></svg>
+                </div>
+                <span class="logo-text">Cognita</span>
+            </div>
+            <button class="sidebar-toggle" id="sidebarClose" aria-label="Close sidebar">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M15 5L5 15M5 5l10 10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            </button>
+        </div>
+
+        <!-- Knowledge Base Section -->
+        <div class="sidebar-section">
+            <h3 class="section-title">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 3h12M2 8h12M2 13h8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                Knowledge Base
+            </h3>
+
+            <div class="upload-zone" id="dropZone">
+                <svg width="32" height="32" viewBox="0 0 32 32" fill="none"><path d="M16 4v18M9 11l7-7 7 7" stroke="var(--text-muted)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 22v4a2 2 0 002 2h20a2 2 0 002-2v-4" stroke="var(--text-muted)" stroke-width="2" stroke-linecap="round"/></svg>
+                <p class="upload-text">Drop files here or <label for="fileInput" class="upload-link">browse</label></p>
+                <p class="upload-hint">PDF, HTML, TXT, Markdown</p>
+                <input type="file" id="fileInput" multiple accept=".pdf,.html,.htm,.txt,.md" hidden>
+            </div>
+
+            <div class="url-input-group">
+                <input type="text" id="urlInput" placeholder="https://example.com/docs" class="input-field">
+                <button id="urlBtn" class="btn btn-sm" title="Fetch URL">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M6.5 3.5h-3a1 1 0 00-1 1v8a1 1 0 001 1h8a1 1 0 001-1v-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M9.5 2.5h4v4M13.5 2.5l-6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+            </div>
+
+            <div id="sourcesList" class="sources-list"></div>
+
+            <button id="trainBtn" class="btn btn-train btn-block" style="display:none">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.5"/><path d="M8 5v3l2 1.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                Train Knowledge
+            </button>
+            <div id="trainStatus" class="train-status"></div>
+
+            <button id="clearSourcesBtn" class="btn btn-ghost btn-block" style="display:none">
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 4h10M5 4V3a1 1 0 011-1h2a1 1 0 011 1v1M11 4v7a1 1 0 01-1 1H4a1 1 0 01-1-1V4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+                Erase All Knowledge
+            </button>
+            </button>
+        </div>
+
+        <!-- LLM Settings Section -->
+        <div class="sidebar-section">
+            <h3 class="section-title">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3.05 3.05l1.41 1.41M11.54 11.54l1.41 1.41M3.05 12.95l1.41-1.41M11.54 4.46l1.41-1.41" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="8" cy="8" r="3" stroke="currentColor" stroke-width="1.5"/></svg>
+                LLM Settings
+            </h3>
+
+            <div class="form-group">
+                <label class="form-label" for="providerSelect">Provider</label>
+                <select id="providerSelect" class="input-field">
+                    {% for key, p in providers.items() %}
+                    <option value="{{ key }}">{{ p.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="modelSelect">Model</label>
+                <select id="modelSelect" class="input-field"></select>
+            </div>
+
+            <div class="form-group" id="apiKeyGroup">
+                <label class="form-label" for="apiKeyInput">API Key</label>
+                <input type="password" id="apiKeyInput" class="input-field" placeholder="sk-...">
+                <p class="form-hint">Stored in browser only. Never sent to our server.</p>
+            </div>
+        </div>
+    </aside>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <!-- MAIN CHAT AREA                                                 -->
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <main class="main-area">
+        <header class="topbar">
+            <button class="sidebar-toggle" id="sidebarOpen" aria-label="Open sidebar">
+                <svg width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M3 6h16M3 11h16M3 16h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            </button>
+            <div class="topbar-info">
+                <span class="topbar-model" id="topbarModel">GPT-4o</span>
+                <span class="topbar-sources" id="topbarSources">0 sources loaded</span>
+            </div>
+        </header>
+
+        <div class="chat-container" id="chatContainer">
+            <!-- Welcome state -->
+            <div class="welcome" id="welcome">
+                <div class="welcome-icon">
+                    <svg viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="30" stroke="var(--accent)" stroke-width="2.5" opacity=".3"/><circle cx="32" cy="32" r="18" stroke="var(--accent)" stroke-width="2.5" opacity=".6"/><circle cx="32" cy="32" r="6" fill="var(--accent)"/></svg>
+                </div>
+                <h1 class="welcome-title">Teach me, then ask me anything</h1>
+                <p class="welcome-sub">Upload your project docs, company wiki, or any resource. Hit <strong>Train</strong> and I'll learn it — permanently.</p>
+                <div class="welcome-chips">
+                    <button class="chip" data-q="Summarize everything you know">📄 Summarize knowledge</button>
+                    <button class="chip" data-q="What are the main topics you've been trained on?">🔍 What do you know?</button>
+                    <button class="chip" data-q="List the most important takeaways from your training">⭐ Key takeaways</button>
+                </div>
+            </div>
+
+            <!-- Chat messages -->
+            <div class="messages" id="messages"></div>
+        </div>
+
+        <!-- Input bar -->
+        <div class="input-bar">
+            <div class="input-bar-inner">
+                <textarea id="userInput" class="chat-input" rows="1" placeholder="Ask Cognita anything…"></textarea>
+                <button id="sendBtn" class="send-btn" aria-label="Send">
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M3 10l7-7m0 0l7 7m-7-7v14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Provider → model map from Flask
+        const PROVIDERS = {{ providers | tojson }};
+    </script>
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
